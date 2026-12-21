@@ -65,3 +65,29 @@ On the L40S (SM89), vLLM selected Marlin weight-only FP4 with 16-bit activations
 The warm engine reported 19.83 GiB of committed KV cache and estimated a shared capacity of 1,490,332 tokens. It advertised 786,432 tokens per request. These are capacity figures. They do not establish retrieval accuracy or support for 16 simultaneous full-length requests.
 
 The scheduler uses 16 sequences and up to 4,096 tokens per batch. Both KV caches use BF16. DFlash proposes up to 15 tokens per step for the main model to verify. Medium reasoning is the default. The API allows up to 32 images in a request and disables video. Check capacity in startup logs before scheduling multiple long prompts.
+
+## Reproduce the benchmarks
+
+Use [sparkDash 2.91.0](https://github.com/MiaAI-Lab/sparkDash/tree/86f972e2fa9885b2bccdfd471e87ee547bf3af00) with an existing monitored unit and key for port 8001. Run the following on the dashboard machine with access to the local API. The Python runner verifies the live model ID before starting each job. It sends no key to the benchmark routes. The dashboard uses its stored credentials. Keep the endpoint free of other requests during measurements.
+
+```bash
+export SPARK_ID='your-unit-id'
+python3 benchmark.py all
+# To follow an existing job after disconnecting, use its printed ID.
+python3 benchmark.py quality --follow YOUR_RUN_ID
+```
+
+The commands `decode`, `prefill`, `prose` and `quality` also work individually. Use `--port` for a different monitored port and `SPARKDASH_URL` for a different dashboard base URL. Detailed runs stay in sparkDash history. The script saves aggregate data under `.state/`.
+
+### Render the images
+
+Use Bun, npm and the pinned sparkDash checkout. The renderer uses the [sparkDash share cards](https://github.com/MiaAI-Lab/sparkDash/blob/86f972e2fa9885b2bccdfd471e87ee547bf3af00/src/components/SparkPage/benchShareCard.ts) with hardware and runtime labels. It reads only the exported aggregates.
+
+```bash
+npm install --prefix .state --no-audit --no-fund @napi-rs/canvas@1.2.0
+export SPARKDASH_SRC=../sparkDash
+bun render.mjs --saved   # Redraw the included data
+bun render.mjs           # Replace the images and summary after all four new runs
+```
+
+The repository contains scripts and aggregate results. Downloaded weights and software remain subject to their upstream terms.
