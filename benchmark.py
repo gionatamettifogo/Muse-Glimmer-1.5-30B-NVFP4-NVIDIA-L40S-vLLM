@@ -9,13 +9,13 @@ import urllib.request
 from pathlib import Path
 
 MODEL = "meta-models/Muse-Glimmer-1.5-30B"
-DECODE = dict(concurrencies=[1, 2, 4, 8, 16], maxTokens=400, temperature=0.7, thinking=True)
+DECODE = dict(concurrencies=[1, 2, 4], maxTokens=400, temperature=0.7, thinking=True)
 JOBS = {
     "decode": ("bench", dict(DECODE, promptType="structured")),
     "prefill": ("prefill-bench", dict(contextSizes=[4096, 8192, 16384, 32768, 65536, 131072, 262144])),
     "prose": ("bench", dict(DECODE, promptType="prose")),
     "quality": ("quality-bench", dict(categories=["qa", "reason", "arith", "track", "gsm8k", "mmlupro"],
-                                     concurrency=16, label="L40S NVFP4 + DFlash")),
+                                     concurrency=4, label="L40S NVFP4 + DFlash")),
 }
 STATE = Path(__file__).resolve().parent / ".state"
 CLIENT = urllib.request.build_opener(urllib.request.ProxyHandler({}))

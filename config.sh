@@ -20,7 +20,7 @@ TOOLS=tool_parsers/muse_glimmer_tool_parser.py
 
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8001}"
-CONTEXT="${CONTEXT:-786432}"
+CONTEXT="${CONTEXT:-1048576}"
 MEMORY="${MEMORY:-0.95}"
 KEY_FILE="${KEY_FILE:-$HOME/.config/muse-glimmer/api-key}"
 endpoint() {

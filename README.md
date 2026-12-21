@@ -46,7 +46,7 @@ Copy [.env.example](.env.example) to `.env` for overrides. This is trusted Bash 
 | `HOST`, `PORT` | `127.0.0.1`, `8001` | Loopback HTTP listener |
 | `KEY_FILE` | `~/.config/muse-glimmer/api-key` | Absolute path to a single-line key |
 | `MEMORY` | `0.95` | Fraction of GPU memory targeted by vLLM |
-| `CONTEXT` | `786432` | Maximum input and output tokens combined per request |
+| `CONTEXT` | `1048576` | Maximum input and output tokens combined per request |
 | `MUSE_CACHE` | `~/.cache/muse-glimmer-nvfp4` | Model cache. The adjacent directory ending in `-assistant` holds DFlash |
 | `WAIT_TIMEOUT` | `1200` | Seconds to wait for an authenticated model listing |
 
@@ -60,11 +60,19 @@ On 21 December 2026, the live API returned the expected 42, read the percentage 
 
 [config.sh](config.sh) pins the vLLM 0.35.0 image and checkpoint revisions. This recipe adapts the [DGX Spark launcher](https://github.com/gionatamettifogo/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark-vLLM) for a single L40S. Its model implementation comes from [vLLM PR 75696](https://github.com/vllm-project/vllm/pull/75696). [prepare-vision.py](prepare-vision.py) checks the model source and adapts processor defaults to the installed API. [prepare-chat.py](prepare-chat.py) checks the pinned parser files and template before generating read-only mounts. Forced tool choices, JSON output and explicit no-thinking requests open the answer channel directly. Automatic tool calls and ordinary reasoning keep Muse’s native channels.
 
-On the L40S (SM89), vLLM selected Marlin weight-only FP4 with 16-bit activations (W4A16). This preserves the NVFP4 checkpoint on disk. The Blackwell activation packing adapter is unnecessary on this GPU. Both models used FlashAttention 2 for decoder attention. Muse handles images while the assistant drafts from text. The combined model load took 18.47 GiB of GPU memory.
+On the L40S (SM89), vLLM selected Marlin weight-only FP4 with 16-bit activations (W4A16). This preserves the NVFP4 checkpoint on disk. The Blackwell activation packing adapter is unnecessary on this GPU. Both models used FlashAttention 2 for decoder attention. Muse handles images while the assistant drafts from text. The combined model load took 18.48 GiB of GPU memory.
 
-The warm engine reported 19.83 GiB of committed KV cache and estimated a shared capacity of 1,490,332 tokens. It advertised 786,432 tokens per request. These are capacity figures. They do not establish retrieval accuracy or support for 16 simultaneous full-length requests.
+The warm engine reported 20.67 GiB of committed KV cache and estimated a shared capacity of 1,580,265 tokens. It advertised 1,048,576 tokens per request. This pool can fit one full window alongside shorter requests. Four simultaneous full windows exceed the available cache.
 
-The scheduler uses 16 sequences and up to 4,096 tokens per batch. Both KV caches use BF16. DFlash proposes up to 15 tokens per step for the main model to verify. Medium reasoning is the default. The API allows up to 32 images in a request and disables video. Check capacity in startup logs before scheduling multiple long prompts.
+The scheduler allows four active sequences and up to 4,096 tokens per batch. The `--long-prefill-token-threshold 512` setting limits each long prompt to 512 tokens per scheduling step when other requests compete for the GPU. A single prompt can use the full batch. Both KV caches use BF16. DFlash proposes up to 15 tokens per step for the main model to verify. Medium reasoning is the default. The API allows up to 32 images in a request and disables video. Check capacity in startup logs before scheduling multiple long prompts.
+
+## Full context with four active requests
+
+The [mixed workload test](results/context.json) used the entire 1,048,576-token budget on 21 December 2026. One chat request supplied **1,048,448 uncached tokens** and reserved 128 tokens for the answer. Muse returned the three six-digit codes in order in nine output tokens, finishing in **16 min 19 s**. The codes were placed near 10%, 50% and 90% of the prompt. The test checks retrieval from synthetic filler text. Other tasks can have different accuracy and latency.
+
+While vLLM was still processing that input, three more requests arrived together. Each had 171 input tokens and asked for a different sequence of 50 numbers. All three produced the correct 100-token response in 13.06 seconds each, before the long request finished. The vLLM running-request counter reached four. The GPU used 42,859 of 46,068 MiB during this test, about 93% of usable memory.
+
+Run `./test-context.sh` against an idle endpoint to repeat the check. It uses the tokenizer to size the prompt, disables thinking, and starts the three short requests at 50% KV usage. It checks the token budget, the returned codes and numbers and the number of simultaneous requests. The local report goes to `.state/context.json`.
 
 ## Reproduce the benchmarks
 

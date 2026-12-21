@@ -34,7 +34,7 @@ if ! running; then
       exec vllm serve "$@"
     ' -- "/weights/snapshots/$REVISION" --served-model-name "$MODEL" \
     --host "$HOST" --port "$PORT" --max-model-len "$CONTEXT" \
-    --gpu-memory-utilization "$MEMORY" --max-num-seqs 16 --max-num-batched-tokens 4096 \
+    --gpu-memory-utilization "$MEMORY" --max-num-seqs 4 --max-num-batched-tokens 4096 --long-prefill-token-threshold 512 \
     --kv-cache-dtype bfloat16 --enable-prompt-tokens-details --shutdown-timeout 180 \
     --limit-mm-per-prompt '{"image":32,"video":0}' --mm-encoder-attn-backend TORCH_SDPA \
     --structured-outputs-config '{"backend":"xgrammar"}' \
