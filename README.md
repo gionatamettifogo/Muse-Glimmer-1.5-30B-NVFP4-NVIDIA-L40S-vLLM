@@ -2,6 +2,12 @@
 
 Serve [Meta’s NVFP4 checkpoint](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4) with an authenticated OpenAI-compatible API, image input and the [DFlash assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant). Use `meta-models/Muse-Glimmer-1.5-30B` as the model ID.
 
+[Quick start](#quick-start) · [Full context](#full-context-with-four-active-requests) · [Quality](#sparkdash-quality) · [Speed](#speed-on-one-l40s) · [Reproduce](#reproduce-the-benchmarks)
+
+**97.1% sparkDash Quality** across six categories. Muse generated **107 tokens/s** on prose with one stream and **351 tokens/s** in aggregate with four. The full 1,048,576-token window passed a retrieval check with three short requests running alongside it.
+
+![Muse Glimmer scored 97.1% across six sparkDash Quality categories on one NVIDIA L40S](results/quality.png)
+
 ## Quick start
 
 Use Linux x86-64 with an NVIDIA L40S, Docker Engine with NVIDIA GPU support, Bash, Python 3.10+, curl, OpenSSL, sha256sum, xargs and ss. Allow disk space for the image, 18 GiB of checkpoints and the runtime caches.
@@ -73,6 +79,47 @@ The [mixed workload test](results/context.json) used the entire 1,048,576-token 
 While vLLM was still processing that input, three more requests arrived together. Each had 171 input tokens and asked for a different sequence of 50 numbers. All three produced the correct 100-token response in 13.06 seconds each, before the long request finished. The vLLM running-request counter reached four. The GPU used 42,859 of 46,068 MiB during this test, about 93% of usable memory.
 
 Run `./test-context.sh` against an idle endpoint to repeat the check. It uses the tokenizer to size the prompt, disables thinking, and starts the three short requests at 50% KV usage. It checks the token budget, the returned codes and numbers and the number of simultaneous requests. The local report goes to `.state/context.json`.
+
+## sparkDash Quality
+
+The default suite completed all 1,238 prompts in 20 min 14 s at concurrency four (suite v2, scoring v4). The **97.1%** score is the unweighted mean of six category percentages. The 95% interval reported by sparkDash was **96.2–97.9%**. Across all prompts, Muse returned **1,189 correct answers (96.0%)**, 48 incorrect answers and one unscored answer. There were no request errors.
+
+| Category | Correct / scored | Score |
+|---|---:|---:|
+| QA | 147 / 150 | 98.0% |
+| Reasoning | 197 / 200 | 98.5% |
+| Arithmetic chain | 199 / 200 | 99.5% |
+| State tracking | 200 / 200 | 100% |
+| GSM8K Platinum | 188 / 188 | 100% |
+| MMLU-Pro | 258 / 299 | 86.3% |
+
+MMLU-Pro accounted for 41 of the 48 incorrect answers. One more MMLU-Pro response reached its 6,144-token cap without a final answer. SparkDash excluded it from the category score. The separate [full-context check](#full-context-with-four-active-requests) and the vision smoke test are independent of this text score.
+
+## Speed on one L40S
+
+Measurements from 21 December 2026 use the 1,048,576-token configuration with four slots, vision enabled and DFlash active. The benchmark client reached the authenticated endpoint over SSH. The [aggregate results](results/summary.json) contain the exact settings, counts and timings.
+
+### Decode
+
+| Streams | Prose total | Prose per stream | Counting total | Counting per stream |
+|---:|---:|---:|---:|---:|
+| 1 | 107.05 | 107.05 | 354.11 | 354.11 |
+| 2 | 191.54 | 99.77 | 656.98 | 361.95 |
+| 4 | 350.67 | 96.74 | 977.34 | 310.77 |
+
+All rates are generated tokens per second. Prose asks for an explanation of hash maps. The default structured prompt counts from 1 to 200. The predictable sequence shows how much the workload can affect speculative decoding. For general writing, use the prose result as the starting point.
+
+Each level used one simultaneous wave with thinking enabled, temperature 0.7 and a 400-token cap. All 14 streams reached 400 generated tokens without request errors. The total uses the interval from the first stream’s first token to the last stream’s last token. The per-stream column averages rates measured over each stream’s own interval. These short runs include reasoning and can vary with sampling.
+
+![sparkDash prose decode at one, two and four streams on an NVIDIA L40S](results/prose.png)
+
+![sparkDash structured counting decode at one, two and four streams on an NVIDIA L40S](results/decode.png)
+
+### Prefill
+
+At 4K, the first token arrived after 1.39 seconds. At 256K, it took 123.81 seconds. The seven levels used 17 requests with fresh prefixes. The benchmark subtracts cached tokens and corrects time to first token for 121.4 ms of measured overhead. The card shows the median-rate sample at each level. It used three samples per size through 32K, two each at 64K and 128K and one at 256K.
+
+![sparkDash prefill and time to first token from 4K to 256K on an NVIDIA L40S](results/prefill.png)
 
 ## Reproduce the benchmarks
 

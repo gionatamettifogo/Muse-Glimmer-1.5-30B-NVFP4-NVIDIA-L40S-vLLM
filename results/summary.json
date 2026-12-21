@@ -1,0 +1,319 @@
+{
+  "decode": {
+    "status": "completed",
+    "startedAt": 1797850986294,
+    "completedAt": 1797850991512,
+    "durationMs": 5218,
+    "config": {
+      "modelId": "meta-models/Muse-Glimmer-1.5-30B",
+      "concurrencies": [
+        1,
+        2,
+        4
+      ],
+      "maxTokens": 400,
+      "temperature": 0.7,
+      "thinking": true,
+      "promptType": "structured"
+    },
+    "results": [
+      {
+        "concurrency": 1,
+        "streamsOk": 1,
+        "streamsFailed": 0,
+        "meanDecodeTps": 354.11,
+        "medianDecodeTps": 354.11,
+        "aggregateDecodeTps": 354.11,
+        "meanTtftMs": 131.45,
+        "totalCompletionTokens": 400,
+        "totalDecodeTokens": 399
+      },
+      {
+        "concurrency": 2,
+        "streamsOk": 2,
+        "streamsFailed": 0,
+        "meanDecodeTps": 361.95,
+        "medianDecodeTps": 361.95,
+        "aggregateDecodeTps": 656.98,
+        "meanTtftMs": 193.88,
+        "totalCompletionTokens": 800,
+        "totalDecodeTokens": 798
+      },
+      {
+        "concurrency": 4,
+        "streamsOk": 4,
+        "streamsFailed": 0,
+        "meanDecodeTps": 310.77,
+        "medianDecodeTps": 311.89,
+        "aggregateDecodeTps": 977.34,
+        "meanTtftMs": 312.69,
+        "totalCompletionTokens": 1600,
+        "totalDecodeTokens": 1596
+      }
+    ]
+  },
+  "prose": {
+    "status": "completed",
+    "startedAt": 1797851336443,
+    "completedAt": 1797851350474,
+    "durationMs": 14031,
+    "config": {
+      "modelId": "meta-models/Muse-Glimmer-1.5-30B",
+      "concurrencies": [
+        1,
+        2,
+        4
+      ],
+      "maxTokens": 400,
+      "temperature": 0.7,
+      "thinking": true,
+      "promptType": "prose"
+    },
+    "results": [
+      {
+        "concurrency": 1,
+        "streamsOk": 1,
+        "streamsFailed": 0,
+        "meanDecodeTps": 107.05,
+        "medianDecodeTps": 107.05,
+        "aggregateDecodeTps": 107.05,
+        "meanTtftMs": 134.07,
+        "totalCompletionTokens": 400,
+        "totalDecodeTokens": 399
+      },
+      {
+        "concurrency": 2,
+        "streamsOk": 2,
+        "streamsFailed": 0,
+        "meanDecodeTps": 99.77,
+        "medianDecodeTps": 99.77,
+        "aggregateDecodeTps": 191.54,
+        "meanTtftMs": 195.35,
+        "totalCompletionTokens": 800,
+        "totalDecodeTokens": 798
+      },
+      {
+        "concurrency": 4,
+        "streamsOk": 4,
+        "streamsFailed": 0,
+        "meanDecodeTps": 96.74,
+        "medianDecodeTps": 97.69,
+        "aggregateDecodeTps": 350.67,
+        "meanTtftMs": 315.31,
+        "totalCompletionTokens": 1600,
+        "totalDecodeTokens": 1596
+      }
+    ]
+  },
+  "prefill": {
+    "status": "completed",
+    "startedAt": 1797850996304,
+    "completedAt": 1797851335007,
+    "durationMs": 338703,
+    "config": {
+      "modelId": "meta-models/Muse-Glimmer-1.5-30B",
+      "contextSizes": [
+        4096,
+        8192,
+        16384,
+        32768,
+        65536,
+        131072,
+        262144
+      ]
+    },
+    "results": [
+      {
+        "targetTokens": 4096,
+        "promptTokens": 4264,
+        "prefillTps": 3374.46,
+        "method": "ttft",
+        "cachedTokens": 0,
+        "samples": 3,
+        "samplesRequested": 3,
+        "lowConfidence": false,
+        "overheadMs": 121.4,
+        "ttftMs": 1385.01
+      },
+      {
+        "targetTokens": 8192,
+        "promptTokens": 8363,
+        "prefillTps": 3239.43,
+        "method": "ttft",
+        "cachedTokens": 0,
+        "samples": 3,
+        "samplesRequested": 3,
+        "lowConfidence": false,
+        "overheadMs": 121.4,
+        "ttftMs": 2703.03
+      },
+      {
+        "targetTokens": 16384,
+        "promptTokens": 16556,
+        "prefillTps": 3109.68,
+        "method": "ttft",
+        "cachedTokens": 0,
+        "samples": 3,
+        "samplesRequested": 3,
+        "lowConfidence": false,
+        "overheadMs": 121.4,
+        "ttftMs": 5445.42
+      },
+      {
+        "targetTokens": 32768,
+        "promptTokens": 32937,
+        "prefillTps": 3012.79,
+        "method": "ttft",
+        "cachedTokens": 0,
+        "samples": 3,
+        "samplesRequested": 3,
+        "lowConfidence": false,
+        "overheadMs": 121.4,
+        "ttftMs": 11053.79
+      },
+      {
+        "targetTokens": 65536,
+        "promptTokens": 65707,
+        "prefillTps": 2826.48,
+        "method": "ttft",
+        "cachedTokens": 0,
+        "samples": 2,
+        "samplesRequested": 2,
+        "lowConfidence": false,
+        "overheadMs": 121.4,
+        "ttftMs": 23368.31
+      },
+      {
+        "targetTokens": 131072,
+        "promptTokens": 131244,
+        "prefillTps": 2546.09,
+        "method": "ttft",
+        "cachedTokens": 0,
+        "samples": 2,
+        "samplesRequested": 2,
+        "lowConfidence": false,
+        "overheadMs": 121.4,
+        "ttftMs": 51668.64
+      },
+      {
+        "targetTokens": 262144,
+        "promptTokens": 262312,
+        "prefillTps": 2120.83,
+        "method": "ttft",
+        "cachedTokens": 0,
+        "samples": 1,
+        "samplesRequested": 1,
+        "lowConfidence": false,
+        "overheadMs": 121.4,
+        "ttftMs": 123805.21
+      }
+    ]
+  },
+  "quality": {
+    "status": "completed",
+    "startedAt": 1797851351454,
+    "completedAt": 1797852565250,
+    "durationMs": 1213796,
+    "config": {
+      "modelId": "meta-models/Muse-Glimmer-1.5-30B",
+      "suiteVersion": 2,
+      "scoringVersion": 4,
+      "categories": [
+        "qa",
+        "reason",
+        "arith",
+        "track",
+        "gsm8k",
+        "mmlupro"
+      ],
+      "concurrency": 4
+    },
+    "results": {
+      "overallPct": 97.1,
+      "overallCi": [
+        96.2,
+        97.9
+      ],
+      "categories": {
+        "qa": {
+          "passed": 147,
+          "total": 150,
+          "scored": 150,
+          "pct": 98,
+          "errors": 0,
+          "truncated": 0,
+          "disputed": 0,
+          "ci": [
+            94.3,
+            99.3
+          ]
+        },
+        "reason": {
+          "passed": 197,
+          "total": 200,
+          "scored": 200,
+          "pct": 98.5,
+          "errors": 0,
+          "truncated": 0,
+          "disputed": 0,
+          "ci": [
+            95.7,
+            99.5
+          ]
+        },
+        "arith": {
+          "passed": 199,
+          "total": 200,
+          "scored": 200,
+          "pct": 99.5,
+          "errors": 0,
+          "truncated": 0,
+          "disputed": 0,
+          "ci": [
+            97.2,
+            99.9
+          ]
+        },
+        "track": {
+          "passed": 200,
+          "total": 200,
+          "scored": 200,
+          "pct": 100,
+          "errors": 0,
+          "truncated": 0,
+          "disputed": 0,
+          "ci": [
+            98.1,
+            100
+          ]
+        },
+        "gsm8k": {
+          "passed": 188,
+          "total": 188,
+          "scored": 188,
+          "pct": 100,
+          "errors": 0,
+          "truncated": 0,
+          "disputed": 0,
+          "ci": [
+            98,
+            100
+          ]
+        },
+        "mmlupro": {
+          "passed": 258,
+          "total": 300,
+          "scored": 299,
+          "pct": 86.3,
+          "errors": 0,
+          "truncated": 1,
+          "disputed": 0,
+          "ci": [
+            81.9,
+            89.7
+          ]
+        }
+      }
+    }
+  }
+}
