@@ -1,0 +1,9 @@
+.env
+.state/
+.local/
+__pycache__/
+*.pyc
+*.log
+results/*
+!results/*.png
+!results/summary.json
